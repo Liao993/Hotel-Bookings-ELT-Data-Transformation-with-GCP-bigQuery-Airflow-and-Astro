@@ -17,12 +17,10 @@ checks for dim_entity:
   - missing_count(entity_id) = 0:
       name: All entities have a key
 
-  # Check fails when company contains unexpected values (optional, based on data)
-  - invalid_count(company) < 10: # Allow a small number of unexpected values as a tolerance
-      name: Most companies are valid
-      valid values: ["Unknown", "1", "2", "3", "4", "5"] # Example; adjust based on your data (e.g., company IDs)
-
-  # Check fails when agent contains unexpected values (optional, based on data)
-  - invalid_count(agent) < 10: # Allow a small number of unexpected values as a tolerance
-      name: Most agents are valid
-      valid values: ["Unknown", "1", "2", "3", "4", "5", "6", "7", "8", "9"] # Example; adjust based on your data (e.g., agent IDs)
+  # Check fails when company or agent is neither a numeric ID nor "Unknown"
+  - invalid_count(company) = 0:
+      name: All companies are an ID or Unknown
+      valid regex: ^([0-9]+|Unknown)$
+  - invalid_count(agent) = 0:
+      name: All agents are an ID or Unknown
+      valid regex: ^([0-9]+|Unknown)$

@@ -42,7 +42,11 @@ WITH date_raw AS (
 ),
 date_cte AS (
   SELECT
-    {{ dbt_utils.generate_surrogate_key(['joined_full_date']) }} AS date_id,
+    {{ dbt_utils.generate_surrogate_key([
+      'arrival_date_year',
+      'arrival_date_month',
+      'arrival_date_day_of_month'
+    ]) }} AS date_id,
     *
   FROM date_raw
 )
@@ -53,7 +57,7 @@ SELECT
   arrival_date_month,
   arrival_date_week_number,
   arrival_date_day_of_month,
-  FORMAT_DATE('%y/%m/%d', joined_full_date) AS full_date,
+  joined_full_date AS full_date,
   EXTRACT(QUARTER FROM joined_full_date) AS quarter,
   CASE
     WHEN EXTRACT(DAYOFWEEK FROM joined_full_date) IN (1, 7) THEN TRUE

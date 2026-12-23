@@ -8,7 +8,7 @@ checks for dim_guest:
         when wrong column type:
           guest_id: string
           country: string
-          is_repeated_guest: boolean
+          is_repeated_guest: bool
           customer_type: string
 
   # Check fails when guest_id is not unique
@@ -19,16 +19,15 @@ checks for dim_guest:
   - missing_count(guest_id) = 0:
       name: All guests have a key
 
-  # Check fails when is_repeated_guest is not TRUE or FALSE
-  - invalid_count(is_repeated_guest) = 0:
-      name: All is_repeated_guest values are TRUE or FALSE
-      valid values: [true, false]
+  # Check fails when is_repeated_guest is NULL (the schema check covers the type)
+  - missing_count(is_repeated_guest) = 0:
+      name: All guests are marked as new or repeated
 
   # Check fails when customer_type contains unexpected values
   - invalid_count(customer_type) = 0:
       name: All customer_types are valid
-      valid values: ["Transient", "Contract", "Group", "Unknown"] # Adjust based on your data
+      valid values: ["Transient", "Transient-Party", "Contract", "Group", "Unknown"] # Adjust based on your data
 
-  # Check fails when country contains unexpected values (optional, based on country table)
-  - invalid_count(country) < 10: # Allow a small number of unexpected values as a tolerance
-      name: Most countries are valid
+  # Check fails when country is NULL (unmatched codes become "Unknown")
+  - missing_count(country) = 0:
+      name: All guests have a country or Unknown

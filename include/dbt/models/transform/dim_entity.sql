@@ -1,7 +1,7 @@
 -- dim_entity.sql
 
 WITH prepped_data AS (
-  SELECT
+  SELECT DISTINCT
     COALESCE(CAST(company AS STRING), 'Unknown') AS company_cleaned,
     COALESCE(CAST(agent AS STRING), 'Unknown') AS agent_cleaned
   FROM {{ source('bookings', 'raw_bookings') }}
