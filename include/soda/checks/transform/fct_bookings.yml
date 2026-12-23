@@ -7,9 +7,9 @@ checks for fct_bookings:
           [
             booking_id,
             date_id,
-            hotel_id,
+            hotel_room_id,
             guest_id,
-            booking_details_id,
+            booking_detail_id,
             entity_id,
             is_canceled,
             lead_time,
@@ -30,11 +30,11 @@ checks for fct_bookings:
         when wrong column type:
           booking_id: string
           date_id: string
-          hotel_id: string
+          hotel_room_id: string
           guest_id: string
-          booking_details_id: string
+          booking_detail_id: string
           entity_id: string
-          is_canceled: boolean
+          is_canceled: bool
           lead_time: integer
           stays_in_weekend_nights: integer
           stays_in_week_nights: integer
@@ -45,7 +45,7 @@ checks for fct_bookings:
           previous_cancellations: integer
           previous_bookings_not_canceled: integer
           days_in_waiting_list: integer
-          adr: float
+          adr: float64
           required_car_parking_spaces: integer
           total_of_special_requests: integer
           reservation_status_date: date
@@ -58,10 +58,9 @@ checks for fct_bookings:
   - missing_count(booking_id) = 0:
       name: All bookings have a key
 
-  # Check fails when is_canceled is not TRUE or FALSE
-  - invalid_count(is_canceled) = 0:
-      name: All is_canceled values are TRUE or FALSE
-      valid values: [true, false]
+  # Check fails when is_canceled is NULL (the schema check covers the type)
+  - missing_count(is_canceled) = 0:
+      name: All bookings are marked as cancelled or not
 
   # Check fails when numeric fields are negative
   - invalid_count(lead_time) = 0:
@@ -101,13 +100,26 @@ checks for fct_bookings:
       name: All special requests are non-negative
       valid min: 0
 
-  # Check fails when adr (average daily rate) is negative
-  - invalid_count(adr) = 0:
-      name: All ADRs are non-negative
+  # The source has one known negative rate (-6.38). Warn on it, fail on any more.
+  - invalid_count(adr):
+      name: Average daily rates are non-negative
       valid min: 0
+      warn: when > 0
+      fail: when > 1
 
-  # Check fails when reservation_status_date is invalid (optional, based on data range)
-  - invalid_count(reservation_status_date) = 0:
-      name: All reservation dates are valid
-      valid min: "2015-01-01" # Adjust based on your data range
-      valid max: "2025-12-31" # Adjust based on your data range
+  # Check fails when a status date is outside the period the file covers
+  - failed rows:
+      name: All reservation status dates are within 2014 to 2017
+      fail condition: reservation_status_date < '2014-01-01' OR reservation_status_date > '2017-12-31'
+
+  # Check fails when a fact key has no matching dimension row
+  - values in (date_id) must exist in dim_date (date_id):
+      name: All bookings match a date
+  - values in (hotel_room_id) must exist in dim_hotel_room (hotel_room_id):
+      name: All bookings match a hotel room
+  - values in (guest_id) must exist in dim_guest (guest_id):
+      name: All bookings match a guest
+  - values in (booking_detail_id) must exist in dim_booking_details (booking_detail_id):
+      name: All bookings match a booking detail
+  - values in (entity_id) must exist in dim_entity (entity_id):
+      name: All bookings match an entity

@@ -13,7 +13,7 @@ WITH guest_cte AS (
 SELECT
   g.guest_id,
   COALESCE(c.nicename, 'Unknown') AS country,
-  g.is_repeated_guest,
+  g.is_repeated_guest = 1 AS is_repeated_guest,
   g.customer_type
 FROM guest_cte g
 LEFT JOIN {{ source('bookings', 'country') }} c

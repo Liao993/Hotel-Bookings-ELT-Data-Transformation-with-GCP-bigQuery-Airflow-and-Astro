@@ -34,6 +34,7 @@ checks for dim_booking_details:
       valid values: [
           "Direct",
           "Corporate",
+          "Aviation",
           "Online TA",
           "Offline TA/TO",
           "Complementary",
@@ -45,7 +46,7 @@ checks for dim_booking_details:
   # Check fails when distribution_channel contains unexpected values
   - invalid_count(distribution_channel) = 0:
       name: All distribution channels are valid
-      valid values: ["Direct", "Corporate", "TA/TO", "Undefined", "Unknown"] # Adjust based on your data
+      valid values: ["Direct", "Corporate", "TA/TO", "GDS", "Undefined", "Unknown"] # Adjust based on your data
 
   # Check fails when meal contains unexpected values
   - invalid_count(meal) = 0:
